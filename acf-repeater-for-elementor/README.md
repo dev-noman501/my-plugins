@@ -10,6 +10,31 @@
 
 ---
 
+## Contents
+
+- [Screenshots](#screenshots)
+- [What it does](#what-it-does)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Widget settings reference](#widget-settings-reference)
+- [Subfield values](#subfield-values)
+- [Renaming keys with Subfield to Dynamic Tag Mapping](#renaming-keys-with-subfield-to-dynamic-tag-mapping)
+- [Nested repeaters](#nested-repeaters)
+- [Options page and other posts](#options-page-and-other-posts)
+- [JSON data source](#json-data-source)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [For developers](#for-developers)
+- [File structure](#file-structure)
+- [Upgrading from 1.x](#upgrading-from-1x)
+- [Changelog](#changelog)
+- [Known limitations](#known-limitations)
+- [License](#license)
+
+---
+
 ## Screenshots
 
 One repeater with six rows, rendered through a single card template. The coloured top border and number badge change per row: the colour comes from a colour-picker subfield, the number from the built-in `_row_number` key.
@@ -55,6 +80,24 @@ Every row is rendered through the template with its own data. Editors manage con
 
 ---
 
+## Requirements
+
+Required: **Elementor** (free is enough) and **Advanced Custom Fields** (free or Pro).
+
+| Tested with | Version |
+|---|---|
+| WordPress | 7.1 |
+| PHP | 8.2 |
+| Elementor + Elementor Pro | 4.4 + 4.3 |
+| ACF Pro | 6.3 |
+
+Notes:
+
+- The **Options Page** source needs an ACF Options page, which ACF Pro (or another plugin that registers one) provides.
+- The per-row colour example uses the template's *Advanced → Custom CSS* box, which is an Elementor Pro feature. Without Pro, put the same CSS in *Appearance → Customize → Additional CSS*, targeting the card's own CSS class instead of `selector`.
+
+---
+
 ## Installation
 
 1. Install and activate **Elementor** and **Advanced Custom Fields** (free or Pro).
@@ -97,6 +140,49 @@ selector { border-top: 4px solid var(--accent, #4F46E5); }
 
 ---
 
+## Widget settings reference
+
+Every control of the **ACF Repeater** widget, by panel section.
+
+### Content → Data Source
+
+| Setting | What it does |
+|---|---|
+| **Data Source** | Where the rows come from: *ACF Repeater Field*, *Parent Repeater Row (nested)* or *JSON Array*. |
+| **ACF Repeater Field** | Dropdown of every repeater in your ACF field groups, including repeaters inside groups and nested repeaters (shown as `parent.child`). |
+| **Read From** | *Current Post*, *Options Page* or *Specific Post ID*. |
+| **Post ID** | The post to read from when *Read From* is *Specific Post ID*. |
+| **Nested Repeater Subfield** | For *Parent Repeater Row*: the name of the inner repeater subfield on the row being rendered. |
+| **JSON Array Data** | For *JSON Array*: the rows as a JSON array of objects. |
+| **Subfield to Dynamic Tag Mapping** | Optional aliases that copy a subfield's value under another key. See [Renaming keys](#renaming-keys-with-subfield-to-dynamic-tag-mapping). |
+| **Per-Row Style Variables (CSS Vars)** | Each entry sets `--{name}` on every card from a subfield value, for colours or sizes that change per row. Write the name without `--` and without spaces. |
+| **Elementor Template** | The saved template used to render each row. Every published template in *Templates → Saved Templates* is listed. |
+| **Number of Items to Show** | Show only the first N rows. Leave empty to show all. |
+
+### Content → Layout
+
+| Setting | Layout | What it does |
+|---|---|---|
+| **Layout** | both | *Grid* or *Carousel*. |
+| **Columns** | Grid | Columns per breakpoint (default 3 / 2 / 1 on desktop / tablet / mobile). |
+| **Rows** | Grid | Show at most *columns × rows* items. When *Number of Items to Show* is also set, the smaller limit wins. |
+| **Enable Equal Height** | both | Stretches every card to the tallest card in its grid row, or in the whole carousel. |
+| **Slides to Show / Slides to Scroll** | Carousel | Per breakpoint. |
+| **Infinite Loop** | Carousel | Wraps around after the last slide. |
+| **Autoplay / Autoplay Speed (ms) / Pause on Hover** | Carousel | Automatic sliding. |
+| **Transition Speed (ms)** | Carousel | Slide animation duration. |
+| **Arrows / Pagination Dots** | Carousel | Show or hide the navigation. |
+
+### Style
+
+| Section | Settings |
+|---|---|
+| **Container Style** | Column gap, row gap, padding, margin. |
+| **Carousel** | Gap between items, fixed slide height (leave empty for automatic height). |
+| **Arrows & Dots** | Arrow size, colour and background; dot colour and active colour. |
+
+---
+
 ## Subfield values
 
 The Subfield Key is the ACF subfield **name**. Besides the raw value, each row also carries some derived keys you can use directly:
@@ -111,6 +197,20 @@ The Subfield Key is the ACF subfield **name**. Besides the raw value, each row a
 | Dot-notation nested rows | `outer_*` and `inner_*` copies of each key, `_outer_index`, `_inner_index`, `_combined_index` |
 
 *Repeater Subfield* returns text, URLs, colours and numbers, so it can be used in any text, URL, colour or number control. *Repeater Image* accepts an image array, attachment ID or URL. *Repeater Gallery* accepts a gallery field (array of images or IDs).
+
+---
+
+## Renaming keys with Subfield to Dynamic Tag Mapping
+
+Each mapping entry copies a row value to a second key before the row renders. Use it when one template is shared by repeaters whose subfields have different names.
+
+Example: a "Card" template reads `title`. A second repeater calls the same field `heading`. On the widget that uses the second repeater, add a mapping:
+
+| Subfield Key | Dynamic Tag Key |
+|---|---|
+| `heading` | `title` |
+
+The template's *Repeater Subfield → `title`* tag now shows the `heading` value for that widget, and the template needs no changes.
 
 ---
 
@@ -142,6 +242,44 @@ Paste an array of objects. Each object is one row and its keys work exactly like
 
 ---
 
+## Troubleshooting
+
+| Problem | Cause and fix |
+|---|---|
+| The widget is not in the Elementor panel | Elementor or ACF is not active. The plugin shows an admin notice naming the missing one. |
+| *ACF Repeater Field* says "No repeater fields found" | No field group contains a Repeater field yet, or the field group is inactive. |
+| *Elementor Template* says "No templates found" | Create and **publish** a template under *Templates → Saved Templates*. Drafts are not listed. |
+| Editor notice "No rows found for this repeater on the source post" | The post being edited has no rows in that field. Check *Read From*, fill in rows, or set a *Specific Post ID*. Visitors see nothing, not the notice. |
+| Editor notice "Invalid JSON format" | The JSON is not a valid array. Look for trailing commas, and use double quotes around keys and text. |
+| Cards show empty text | The *Subfield Key* on the tag must be the ACF field **name** (`project_title`), not its label ("Project Title"). |
+| Cards look unstyled on the live page | Regenerate CSS in *Elementor → Tools → Regenerate CSS & Data*, then clear any page cache. |
+| The colour from Per-Row Style Variables does not apply | The CSS must use the same name with `--` in front, e.g. `var(--accent)`. Check that the subfield has a value (a colour picker returns `#hex`). |
+| The carousel shows all slides stacked | A JavaScript error elsewhere on the page stopped the script; check the browser console. Optimisers that delay or combine JS can also cause this: exclude `arfe-swiper` and `acf-repeater-for-elementor`. |
+
+---
+
+## FAQ
+
+**Does it need Elementor Pro?**
+No. The widget and the three dynamic tags work with free Elementor. Pro only adds the template *Custom CSS* box used in the per-row colour example.
+
+**Does it work in Theme Builder templates (single post, archive)?**
+Yes. With *Read From → Current Post*, a single-post template shows the repeater of whichever post is being viewed.
+
+**Can I use several widgets on one page?**
+Yes. Each widget is independent, and a row template's CSS is printed only once per page.
+
+**Can a row link somewhere?**
+Yes. Use *Repeater Subfield* on any URL control (Button, Image link, Heading link) with a URL, Link or Page Link subfield.
+
+**Can I filter or sort the rows?**
+Not from the widget. Rows render in the order saved in ACF; reorder them by dragging in the ACF editor.
+
+**Is Swiper loaded twice if Elementor also uses it?**
+There is no conflict. The bundled Swiper uses its own handle (`arfe-swiper`), so it never replaces or clashes with the copy Elementor ships.
+
+---
+
 ## For developers
 
 | Item | Value |
@@ -159,6 +297,37 @@ Shortcodes or custom widgets placed inside a row template can read the row direc
 $row   = $GLOBALS['arfe_repeater_context'] ?? array();
 $title = $row['title'] ?? '';
 ```
+
+---
+
+## File structure
+
+```
+acf-repeater-for-elementor/
+├── acf-repeater-for-elementor.php       Bootstrap: dependency check, widget, tags, asset handles
+├── widgets/
+│   └── class-repeater-widget.php        The ACF Repeater widget: controls, data loading, rendering
+├── classes/
+│   └── class-subfield-tags.php          Repeater Subfield / Image / Gallery dynamic tags
+├── assets/
+│   ├── css/acf-repeater-for-elementor.css
+│   ├── js/acf-repeater-for-elementor.js Starts each carousel
+│   └── css|js/vendor/swiper-bundle.min.*  Swiper 8.4.5
+└── docs/screenshots/
+```
+
+---
+
+## Upgrading from 1.x
+
+Version 2.0.0 renamed the widget and the dynamic tags, so pages built with 1.x do not pick them up automatically.
+
+1. Back up the site.
+2. Deactivate and delete the 1.x plugin, then install 2.0.0.
+3. On each page that used the old widget, add the **ACF Repeater** widget again and copy over its settings.
+4. In each row template, re-select the **Repeater Subfield / Image / Gallery** tags. The Subfield Keys stay the same.
+5. If custom code read the old global row variable, switch it to `$GLOBALS['arfe_repeater_context']`. If custom CSS targeted the old class prefix, switch it to `.arfe-repeater-*`.
+6. Regenerate CSS in *Elementor → Tools*, then check each page.
 
 ---
 

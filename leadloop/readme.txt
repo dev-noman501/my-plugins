@@ -3,7 +3,7 @@ Tags: form builder, contact form, forms, drag and drop, calculator
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,17 @@ Deleting the plugin from the Plugins screen removes all forms, all saved submiss
 This plugin bundles SortableJS 1.15.6 (https://github.com/SortableJS/Sortable), released under the MIT License. It is used for drag and drop in the form builder and the workflow editor.
 
 == Changelog ==
+
+= 1.0.2 =
+* Privacy tools: export and erase now also cover the submissions that contain the email address when their contact was deleted.
+* Workflows that restart each other are now stopped even when a wait step sits between them.
+* Contacts: a search with "&" or "#" is kept in the CSV export and after a bulk delete.
+* A submission is now saved even when its contact cannot be saved.
+* Form style: corner radius, text size, spacing and width are kept inside sensible limits.
+* Number fields refuse values that are too large to be a number.
+* Calculations: results are rounded the same way in the browser and in the saved submission, and a formula with a wrong field name counts as invalid.
+* A workflow run that was interrupted now shows the reason in its activity.
+* Fixed a PHP warning when a condition step had no value, and an error when a form was saved with unexpected data.
 
 = 1.0.1 =
 * Refreshed the look of the admin screens and the front-end form.

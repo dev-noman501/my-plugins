@@ -132,7 +132,16 @@ class LeadLoop_Contacts_Table extends WP_List_Table {
 			),
 		);
 
-		return sprintf( '<a class="leadloop-table__title" href="%s">%s</a>%s', esc_url( $view_url ), esc_html( $name ), $this->row_actions( $actions ) );
+		$initial_source = '' !== $contact['name'] ? $contact['name'] : $contact['email'];
+		$initial        = '' !== $initial_source ? mb_substr( $initial_source, 0, 1 ) : '#';
+
+		return sprintf(
+			'<div class="leadloop-person"><span class="leadloop-avatar" aria-hidden="true">%s</span><div class="leadloop-person__text"><a class="leadloop-table__title" href="%s">%s</a>%s</div></div>',
+			esc_html( $initial ),
+			esc_url( $view_url ),
+			esc_html( $name ),
+			$this->row_actions( $actions )
+		);
 	}
 
 	/**

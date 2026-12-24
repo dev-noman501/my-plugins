@@ -3,10 +3,13 @@
 .leadloop-admin {
 	--leadloop-admin-accent: #2563eb;
 	--leadloop-admin-accent-dark: #1d4ed8;
+	--leadloop-admin-accent-soft: #eff6ff;
+	--leadloop-admin-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
 	--leadloop-admin-danger: #b91c1c;
 	--leadloop-admin-text: #111827;
 	--leadloop-admin-muted: #6b7280;
 	--leadloop-admin-border: #e5e7eb;
+	--leadloop-admin-border-strong: #d1d5db;
 	--leadloop-admin-surface: #ffffff;
 	--leadloop-admin-subtle: #f9fafb;
 	--leadloop-admin-radius: 12px;
@@ -21,11 +24,60 @@
 
 .leadloop-admin a:focus-visible,
 .leadloop-admin button:focus-visible,
-.leadloop-admin input:focus-visible,
-.leadloop-admin select:focus-visible {
+.leadloop-admin input[type="checkbox"]:focus-visible {
 	outline: 2px solid var(--leadloop-admin-accent);
 	outline-offset: 2px;
 	box-shadow: none;
+}
+
+/* Buttons and inputs */
+
+.leadloop-admin .button {
+	min-height: 38px;
+	padding: 0 16px;
+	font-weight: 600;
+	line-height: 36px;
+	color: #374151;
+	background: var(--leadloop-admin-surface);
+	border-color: var(--leadloop-admin-border-strong);
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+	transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.leadloop-admin .button:hover,
+.leadloop-admin .button:focus {
+	color: var(--leadloop-admin-text);
+	background: var(--leadloop-admin-subtle);
+	border-color: #9ca3af;
+}
+
+.leadloop-admin input[type="text"],
+.leadloop-admin input[type="search"],
+.leadloop-admin input[type="email"],
+.leadloop-admin input[type="tel"],
+.leadloop-admin select {
+	min-height: 38px;
+	padding: 0 12px;
+	color: var(--leadloop-admin-text);
+	border-color: var(--leadloop-admin-border-strong);
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.leadloop-admin select {
+	padding-right: 32px;
+}
+
+.leadloop-admin input[type="text"]:focus,
+.leadloop-admin input[type="search"]:focus,
+.leadloop-admin input[type="email"]:focus,
+.leadloop-admin input[type="tel"]:focus,
+.leadloop-admin select:focus {
+	border-color: var(--leadloop-admin-accent);
+	outline: 0;
+	box-shadow: var(--leadloop-admin-ring);
 }
 
 /* Header */
@@ -36,7 +88,33 @@
 	justify-content: space-between;
 	gap: 16px;
 	flex-wrap: wrap;
-	margin: 12px 0 20px;
+	margin: 16px 0 20px;
+	padding: 20px 24px;
+	background: var(--leadloop-admin-surface);
+	border: 1px solid var(--leadloop-admin-border);
+	border-radius: var(--leadloop-admin-radius);
+	box-shadow: var(--leadloop-admin-shadow);
+}
+
+.leadloop-admin .leadloop-header__main {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+}
+
+.leadloop-admin .leadloop-header__icon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	font-size: 24px;
+	color: #ffffff;
+	background: linear-gradient(135deg, #3b82f6, var(--leadloop-admin-accent-dark));
+	border-radius: 12px;
+	box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
 }
 
 .leadloop-admin .leadloop-header__title {
@@ -48,9 +126,10 @@
 .leadloop-admin .leadloop-header__title h1 {
 	margin: 0;
 	padding: 0;
-	font-size: 24px;
-	font-weight: 600;
+	font-size: 22px;
+	font-weight: 700;
 	line-height: 1.3;
+	letter-spacing: -0.01em;
 }
 
 .leadloop-admin .leadloop-header__caption {
@@ -59,19 +138,17 @@
 	color: var(--leadloop-admin-muted);
 }
 
-.leadloop-admin .leadloop-button {
-	min-height: 38px;
+.leadloop-admin .button-primary {
 	padding: 0 18px;
-	font-weight: 600;
-	line-height: 36px;
+	color: #ffffff;
 	background: var(--leadloop-admin-accent);
 	border-color: var(--leadloop-admin-accent);
-	border-radius: 8px;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 10px rgba(37, 99, 235, 0.22);
 }
 
-.leadloop-admin .leadloop-button:hover,
-.leadloop-admin .leadloop-button:focus {
+.leadloop-admin .button-primary:hover,
+.leadloop-admin .button-primary:focus {
+	color: #ffffff;
 	background: var(--leadloop-admin-accent-dark);
 	border-color: var(--leadloop-admin-accent-dark);
 }
@@ -144,10 +221,15 @@
 }
 
 .leadloop-admin .leadloop-empty__icon {
-	width: 48px;
-	height: 48px;
-	font-size: 48px;
-	color: #9ca3af;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 72px;
+	font-size: 32px;
+	color: var(--leadloop-admin-accent);
+	background: var(--leadloop-admin-accent-soft);
+	border-radius: 50%;
 }
 
 .leadloop-admin .leadloop-empty h2 {
@@ -210,21 +292,22 @@
 	gap: 6px;
 }
 
-.leadloop-admin .leadloop-shortcode__input {
+.leadloop-admin input.leadloop-shortcode__input {
 	width: 170px;
-	min-height: 32px;
+	min-height: 34px;
 	padding: 0 10px;
 	font-family: Consolas, Monaco, monospace;
 	font-size: 12px;
-	color: var(--leadloop-admin-text);
 	background: var(--leadloop-admin-subtle);
-	border: 1px solid var(--leadloop-admin-border);
-	border-radius: 6px;
+	border-color: var(--leadloop-admin-border);
+	box-shadow: none;
 }
 
 .leadloop-admin .leadloop-shortcode__copy {
 	min-width: 64px;
-	border-radius: 6px;
+	min-height: 34px;
+	padding: 0 12px;
+	line-height: 32px;
 }
 
 .leadloop-admin .leadloop-shortcode__copy.is-copied {
@@ -251,16 +334,35 @@
 
 .leadloop-admin .leadloop-actions {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 6px 14px;
+	gap: 6px;
 }
 
 .leadloop-admin .leadloop-actions a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 30px;
+	padding: 0 10px;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
 	text-decoration: none;
+	color: #374151;
+	background: var(--leadloop-admin-surface);
+	border: 1px solid var(--leadloop-admin-border);
+	border-radius: 6px;
+	transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .leadloop-admin .leadloop-actions a:hover {
-	text-decoration: underline;
+	color: var(--leadloop-admin-accent-dark);
+	background: var(--leadloop-admin-accent-soft);
+	border-color: #bfdbfe;
+}
+
+.leadloop-admin .leadloop-actions a.leadloop-danger:hover {
+	color: var(--leadloop-admin-danger);
+	background: #fef2f2;
+	border-color: #fecaca;
 }
 
 .leadloop-admin a.leadloop-danger,
@@ -290,23 +392,161 @@
 	flex-wrap: wrap;
 	gap: 8px;
 	margin-bottom: 14px;
+	padding: 12px 16px;
+	background: var(--leadloop-admin-surface);
+	border: 1px solid var(--leadloop-admin-border);
+	border-radius: var(--leadloop-admin-radius);
+	box-shadow: var(--leadloop-admin-shadow);
 }
 
 .leadloop-admin .leadloop-filter label {
 	font-weight: 600;
 }
 
-.leadloop-admin .leadloop-list {
-	padding: 4px 16px 8px;
+.leadloop-admin .leadloop-list .tablenav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+	height: auto;
+	margin: 0;
+	padding: 12px 16px;
+}
+
+.leadloop-admin .leadloop-list .tablenav.bottom {
+	border-top: 1px solid var(--leadloop-admin-border);
+}
+
+.leadloop-admin .leadloop-list .tablenav .actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	float: none;
+	padding: 0;
+}
+
+.leadloop-admin .leadloop-list .tablenav .actions select {
+	float: none;
+	height: auto;
+	margin: 0;
+	line-height: 36px;
+}
+
+.leadloop-admin .leadloop-list .tablenav .button {
+	margin: 0;
+}
+
+.leadloop-admin .leadloop-list .tablenav .tablenav-pages {
+	float: none;
+	margin: 0 0 0 auto;
+	color: var(--leadloop-admin-muted);
+}
+
+.leadloop-admin .leadloop-list .tablenav .tablenav-pages .button {
+	min-width: 38px;
+	padding: 0 10px;
+}
+
+.leadloop-admin .leadloop-list .tablenav br.clear {
+	display: none;
 }
 
 .leadloop-admin .leadloop-list .wp-list-table {
 	border: 0;
+	border-top: 1px solid var(--leadloop-admin-border);
 	box-shadow: none;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table tfoot {
+	display: none;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table thead th,
+.leadloop-admin .leadloop-list .wp-list-table thead td {
+	padding: 12px 16px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--leadloop-admin-muted);
+	background: var(--leadloop-admin-subtle);
+	border-bottom: 1px solid var(--leadloop-admin-border);
+}
+
+.leadloop-admin .leadloop-list .wp-list-table tbody th,
+.leadloop-admin .leadloop-list .wp-list-table tbody td {
+	padding: 14px 16px;
+	vertical-align: middle;
+	color: var(--leadloop-admin-text);
+	border-bottom: 1px solid var(--leadloop-admin-border);
+	box-shadow: none;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table tbody tr:last-child th,
+.leadloop-admin .leadloop-list .wp-list-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table .check-column {
+	width: 20px;
+	padding: 14px 0 14px 16px;
+	vertical-align: middle;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table .check-column input {
+	margin: 0;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table tbody tr {
+	background: transparent;
+	transition: background-color 0.15s ease;
 }
 
 .leadloop-admin .leadloop-list .wp-list-table tbody tr:hover {
 	background: var(--leadloop-admin-subtle);
+}
+
+.leadloop-admin .leadloop-list .wp-list-table .row-actions {
+	position: static;
+	padding: 2px 0 0;
+	font-size: 12px;
+	color: var(--leadloop-admin-border-strong);
+}
+
+.leadloop-admin .leadloop-list .wp-list-table .row-actions a {
+	text-decoration: none;
+}
+
+.leadloop-admin .leadloop-list .wp-list-table .row-actions a:hover {
+	text-decoration: underline;
+}
+
+.leadloop-admin .leadloop-person {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.leadloop-admin .leadloop-person__text {
+	min-width: 0;
+}
+
+.leadloop-admin .leadloop-avatar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	font-size: 14px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: var(--leadloop-admin-accent-dark);
+	background: var(--leadloop-admin-accent-soft);
+	border: 1px solid #dbeafe;
+	border-radius: 50%;
 }
 
 .leadloop-admin .leadloop-summary {
@@ -505,10 +745,6 @@
 .leadloop-admin .leadloop-field input,
 .leadloop-admin .leadloop-inline-form input[type="text"] {
 	width: 100%;
-	min-height: 38px;
-	padding: 0 12px;
-	border-color: #d1d5db;
-	border-radius: 8px;
 }
 
 .leadloop-admin .leadloop-field__hint {
@@ -537,10 +773,6 @@
 	flex: 1 1 180px;
 	width: auto;
 	min-width: 0;
-}
-
-.leadloop-admin .leadloop-inline-form .button {
-	min-height: 38px;
 }
 
 .leadloop-admin .leadloop-tag-form {
@@ -956,8 +1188,22 @@
 		padding: 0;
 	}
 
-	.leadloop-admin .leadloop-list {
-		padding: 4px 10px 8px;
+	.leadloop-admin .leadloop-header {
+		padding: 16px 18px;
+	}
+
+	.leadloop-admin .leadloop-actions {
+		flex-wrap: wrap;
+	}
+
+	.leadloop-admin .leadloop-header__icon {
+		width: 40px;
+		height: 40px;
+		font-size: 20px;
+	}
+
+	.leadloop-admin .leadloop-list .wp-list-table .check-column {
+		padding-top: 14px;
 	}
 
 	.leadloop-admin .leadloop-answers th,

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LeadLoop – Form Builder & Automation
  * Description:       Build forms with drag and drop, place them anywhere with a shortcode, store every submission and send email notifications.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LEADLOOP_VERSION', '1.0.0' );
+define( 'LEADLOOP_VERSION', '1.0.1' );
 define( 'LEADLOOP_FILE', __FILE__ );
 define( 'LEADLOOP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LEADLOOP_URL', plugin_dir_url( __FILE__ ) );

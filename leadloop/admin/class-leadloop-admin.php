@@ -548,6 +548,24 @@ class LeadLoop_Admin {
 	}
 
 	/**
+	 * Returns the Dashicons class that represents the current LeadLoop screen.
+	 *
+	 * @return string
+	 */
+	private static function page_icon() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display parameter.
+		$page  = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$icons = array(
+			'leadloop-submissions' => 'dashicons-email-alt',
+			'leadloop-contacts'    => 'dashicons-groups',
+			'leadloop-tags'        => 'dashicons-tag',
+			'leadloop-workflows'   => 'dashicons-randomize',
+		);
+
+		return $icons[ $page ] ?? 'dashicons-feedback';
+	}
+
+	/**
 	 * Prints the page header: title, help popover, caption and an optional action button.
 	 *
 	 * @param string $title        Page title.
@@ -558,24 +576,27 @@ class LeadLoop_Admin {
 	 */
 	public static function render_header( $title, $caption, $help_text, $action_url = '', $action_label = '' ) {
 		?>
+		<hr class="wp-header-end">
+		<?php self::render_notice(); ?>
 		<div class="leadloop-header">
-			<div class="leadloop-header__text">
-				<div class="leadloop-header__title">
-					<h1><?php echo esc_html( $title ); ?></h1>
-					<div class="leadloop-help">
-						<button type="button" class="leadloop-help__toggle" aria-expanded="false" aria-controls="leadloop-help-popover" aria-label="<?php esc_attr_e( 'What is this?', 'leadloop' ); ?>">?</button>
-						<div class="leadloop-help__popover" id="leadloop-help-popover" role="note" hidden><?php echo esc_html( $help_text ); ?></div>
+			<div class="leadloop-header__main">
+				<span class="dashicons <?php echo esc_attr( self::page_icon() ); ?> leadloop-header__icon" aria-hidden="true"></span>
+				<div class="leadloop-header__text">
+					<div class="leadloop-header__title">
+						<h1><?php echo esc_html( $title ); ?></h1>
+						<div class="leadloop-help">
+							<button type="button" class="leadloop-help__toggle" aria-expanded="false" aria-controls="leadloop-help-popover" aria-label="<?php esc_attr_e( 'What is this?', 'leadloop' ); ?>">?</button>
+							<div class="leadloop-help__popover" id="leadloop-help-popover" role="note" hidden><?php echo esc_html( $help_text ); ?></div>
+						</div>
 					</div>
+					<p class="leadloop-header__caption"><?php echo esc_html( $caption ); ?></p>
 				</div>
-				<p class="leadloop-header__caption"><?php echo esc_html( $caption ); ?></p>
 			</div>
 			<?php if ( $action_url ) : ?>
 				<a class="button button-primary leadloop-button" href="<?php echo esc_url( $action_url ); ?>"><?php echo esc_html( $action_label ); ?></a>
 			<?php endif; ?>
 		</div>
-		<hr class="wp-header-end">
 		<?php
-		self::render_notice();
 	}
 
 	/**
@@ -589,7 +610,7 @@ class LeadLoop_Admin {
 	public static function render_empty_state( $heading, $text, $action_url = '', $action_label = '' ) {
 		?>
 		<div class="leadloop-card leadloop-empty">
-			<span class="dashicons dashicons-feedback leadloop-empty__icon" aria-hidden="true"></span>
+			<span class="dashicons <?php echo esc_attr( self::page_icon() ); ?> leadloop-empty__icon" aria-hidden="true"></span>
 			<h2><?php echo esc_html( $heading ); ?></h2>
 			<p><?php echo esc_html( $text ); ?></p>
 			<?php if ( $action_url ) : ?>

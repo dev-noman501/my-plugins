@@ -3,7 +3,7 @@ Tags: form builder, contact form, forms, drag and drop, calculator
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,9 @@ Deleting the plugin from the Plugins screen removes all forms, all saved submiss
 This plugin bundles SortableJS 1.15.6 (https://github.com/SortableJS/Sortable), released under the MIT License. It is used for drag and drop in the form builder and the workflow editor.
 
 == Changelog ==
+
+= 1.0.1 =
+* Refreshed the look of the admin screens and the front-end form.
 
 = 1.0.0 =
 * Initial release.

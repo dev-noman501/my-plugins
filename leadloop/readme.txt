@@ -31,7 +31,7 @@ LeadLoop is a form builder that runs entirely inside your WordPress site. Build 
 * Tags: a form can add tags to its contacts automatically, and you can add or remove tags by hand.
 * A timeline for every contact that shows their submissions and when each tag was added.
 * CSV export of contacts, and of the submissions of a form.
-* Workflows that follow up automatically: send emails, add or remove tags, wait and check conditions.
+* Workflows that follow up automatically: send emails, add or remove tags, wait, check conditions and send webhooks.
 
 **Automation**
 

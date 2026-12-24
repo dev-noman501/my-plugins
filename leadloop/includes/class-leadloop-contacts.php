@@ -64,13 +64,15 @@ class LeadLoop_Contacts {
 	 *
 	 * Empty values never overwrite stored ones.
 	 *
-	 * @param array $details Name, email and phone. At least an email or a phone is required.
+	 * @param array $details   Name, email and phone. At least an email or a phone is required.
+	 * @param array $tag_names Tags to put on the contact. A new contact gets them before
+	 *                         "leadloop_contact_created" fires, so listeners can see them.
 	 * @return array {
 	 *     @type int  $id      Contact ID, or 0 when there is no email and no phone.
 	 *     @type bool $created Whether a new contact was created.
 	 * }
 	 */
-	public static function upsert( array $details ) {
+	public static function upsert( array $details, array $tag_names = array() ) {
 		global $wpdb;
 
 		$details = self::clean_details( $details );
@@ -111,6 +113,8 @@ class LeadLoop_Contacts {
 
 			$result['id'] = $existing['id'];
 
+			LeadLoop_Tags::add_names_to_contact( $result['id'], $tag_names );
+
 			return $result;
 		}
 
@@ -121,6 +125,8 @@ class LeadLoop_Contacts {
 		if ( $wpdb->insert( self::table_name(), $details ) ) {
 			$result['id']      = (int) $wpdb->insert_id;
 			$result['created'] = true;
+
+			LeadLoop_Tags::add_names_to_contact( $result['id'], $tag_names );
 
 			/**
 			 * Fires after a new contact is created.

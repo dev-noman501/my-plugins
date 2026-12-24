@@ -41,11 +41,7 @@ class LeadLoop_Contact_Sync {
 			$details[ $detail ] = self::answer( $entry, $settings[ 'contact_' . $detail . '_field' ] ?? '', $field_type );
 		}
 
-		$contact = LeadLoop_Contacts::upsert( $details );
-
-		if ( $contact['id'] ) {
-			LeadLoop_Tags::add_names_to_contact( $contact['id'], LeadLoop_Tags::parse_names( $settings['contact_tags'] ?? '' ) );
-		}
+		$contact = LeadLoop_Contacts::upsert( $details, LeadLoop_Tags::parse_names( $settings['contact_tags'] ?? '' ) );
 
 		return $contact['id'];
 	}

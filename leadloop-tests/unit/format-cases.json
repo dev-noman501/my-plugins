@@ -1,0 +1,13 @@
+[
+	{ "value": 1.005, "decimals": 2, "expected": "1.01" },
+	{ "value": 2.675, "decimals": 2, "expected": "2.68" },
+	{ "value": 0.125, "decimals": 2, "expected": "0.13" },
+	{ "value": 1.45, "decimals": 1, "expected": "1.5" },
+	{ "value": 2.5, "decimals": 0, "expected": "3" },
+	{ "value": -1.005, "decimals": 2, "expected": "-1.01" },
+	{ "value": -2.5, "decimals": 0, "expected": "-3" },
+	{ "value": -0.001, "decimals": 2, "expected": "0.00" },
+	{ "value": 0, "decimals": 2, "expected": "0.00" },
+	{ "value": 42.5, "decimals": 4, "expected": "42.5000" },
+	{ "value": 1234567.891, "decimals": 2, "expected": "1234567.89" }
+]

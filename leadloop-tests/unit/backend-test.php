@@ -1,6 +1,6 @@
 <?php
 /**
- * Standalone checks for the calculator, form sanitizer and validator.
+ * Standalone checks for the calculator, form sanitizer, validator and workflow step sanitizer.
  * Stubs the few WordPress functions those classes call.
  *
  * Usage: php backend-test.php <plugin-dir>
@@ -39,6 +39,9 @@ function sanitize_title( $value ) { return trim( preg_replace( '/[^a-z0-9]+/', '
 function absint( $value ) {
 	return abs( (int) $value );
 }
+function wp_generate_password( $length ) {
+	return substr( str_repeat( 'abcdefgh', 8 ), 0, $length );
+}
 
 if ( ! function_exists( 'wp_specialchars_decode' ) ) {
 	function wp_specialchars_decode( $value, $flags = ENT_NOQUOTES ) {
@@ -54,6 +57,7 @@ require $plugin_dir . '/includes/class-leadloop-contacts.php';
 require $plugin_dir . '/includes/class-leadloop-contact-sync.php';
 require $plugin_dir . '/includes/class-leadloop-forms.php';
 require $plugin_dir . '/includes/class-leadloop-validator.php';
+require $plugin_dir . '/includes/class-leadloop-workflows.php';
 
 $failures = 0;
 function check( $name, $actual, $expected ) {
@@ -70,6 +74,11 @@ $cases = json_decode( file_get_contents( __DIR__ . '/formula-cases.json' ), true
 foreach ( $cases as $case ) {
 	$result = LeadLoop_Calculator::evaluate( $case['formula'], $case['numbers'] );
 	check( 'calc: ' . $case['formula'], null === $result ? null : round( $result, 6 ), null === $case['expected'] ? null : round( (float) $case['expected'], 6 ) );
+}
+
+// Result formatting. The same cases are run against the JS formatter.
+foreach ( json_decode( file_get_contents( __DIR__ . '/format-cases.json' ), true ) as $case ) {
+	check( 'format: ' . $case['value'] . ' with ' . $case['decimals'] . ' decimals', number_format( $case['value'], $case['decimals'], '.', '' ), $case['expected'] );
 }
 
 // Sanitizer.
@@ -114,6 +123,36 @@ check( 'settings: invalid colour falls back', $settings['style']['accent'], '#25
 check( 'settings: negative int made positive', $settings['style']['radius'], 12 );
 check( 'settings: bool cast', $settings['style']['button_full'], true );
 
+$limits = LeadLoop_Forms::sanitize_settings( array( 'style' => array( 'radius' => '999', 'font_size' => '2', 'gap' => '500', 'max_width' => '10' ) ), $fields )['style'];
+check( 'settings: style numbers above the limit are capped', array( $limits['radius'], $limits['gap'] ), array( 50, 80 ) );
+check( 'settings: style numbers below the limit are raised', array( $limits['font_size'], $limits['max_width'] ), array( 10, 240 ) );
+
+$high = LeadLoop_Forms::sanitize_settings( array( 'style' => array( 'font_size' => '99', 'max_width' => '99999' ) ), $fields )['style'];
+check( 'settings: font size and width are capped too', array( $high['font_size'], $high['max_width'] ), array( 40, 2000 ) );
+
+// Nested arrays where one value is expected must not reach the sanitizers.
+$notices = array();
+set_error_handler(
+	static function ( $level, $message ) use ( &$notices ) {
+		$notices[] = $message;
+		return true;
+	}
+);
+$nested_fields   = LeadLoop_Forms::sanitize_fields(
+	array(
+		array( 'id' => array( 'x' ), 'type' => 'text', 'label' => array( 'Nested' ), 'placeholder' => array( array( 'deep' ) ) ),
+		array( 'id' => 'pick', 'type' => 'select', 'label' => 'Pick', 'options' => array( array( 'label' => array( 'bad' ), 'value' => '1' ), array( 'label' => 'Good', 'value' => array( 2 ) ) ) ),
+	)
+);
+$nested_settings = LeadLoop_Forms::sanitize_settings( array( 'submit_label' => array( 'Send' ), 'notify_to' => array( 'a@example.com' ), 'style' => array( 'accent' => array( '#000000' ), 'radius' => array( 9 ) ) ), $nested_fields );
+restore_error_handler();
+check( 'nested: fields with array values are still saved', count( $nested_fields ), 2 );
+check( 'nested: array label is dropped, not turned into text', strpos( $nested_fields[0]['label'], 'Array' ), false );
+check( 'nested: array id falls back to the field type', $nested_fields[0]['id'], 'text' );
+check( 'nested: option with an array label is dropped, array value falls back to the label', array_column( $nested_fields[1]['options'], 'value' ), array( 'Good' ) );
+check( 'nested: array settings fall back to the defaults', array( $nested_settings['submit_label'], $nested_settings['style']['accent'], $nested_settings['style']['radius'] ), array( 'Submit', '#2563eb', LeadLoop_Forms::sanitize_settings( array(), $nested_fields )['style']['radius'] ) );
+check( 'nested: no PHP warnings or notices', $notices, array() );
+
 $settings_ok = LeadLoop_Forms::sanitize_settings( array( 'reply_field' => 'name1_2' ), $fields );
 check( 'settings: valid reply field kept', $settings_ok['reply_field'], 'name1_2' );
 
@@ -144,6 +183,11 @@ check( 'validate: array for text field treated as empty', $odd['errors']['name1'
 check( 'validate: non-numeric number', $odd['errors']['number'] ?? '', 'Please enter a number.' );
 check( 'validate: string for checkbox treated as none', $odd['entry'][4]['value'], '' );
 
+foreach ( array( '1e999', '-1e999', 'INF', 'NAN' ) as $huge ) {
+	$infinite = LeadLoop_Validator::process( $form, array( 'name1' => 'Ali', 'name1_2' => 'a@example.com', 'number' => $huge ) );
+	check( 'validate: number ' . $huge . ' is refused', $infinite['errors']['number'] ?? '', 'Please enter a number.' );
+}
+
 // Contacts and tags (pure helpers; database paths are covered by the browser QA).
 check( 'tags: parse trims, dedupes by slug, drops empties', LeadLoop_Tags::parse_names( ' New Lead, website ,, new lead,<b>VIP</b> ' ), array( 'New Lead', 'website', 'VIP' ) );
 check( 'contacts: phone normalised to digits', LeadLoop_Contacts::normalize_phone( '+1 (555) 010-2000' ), '+15550102000' );
@@ -162,6 +206,27 @@ check( 'settings: name field must be a text field', $contact_settings['contact_n
 check( 'settings: email field of the wrong type is reset', $contact_settings['contact_email_field'], '' );
 check( 'settings: unknown phone field is reset', $contact_settings['contact_phone_field'], '' );
 check( 'settings: contacts can be switched off', LeadLoop_Forms::sanitize_settings( array( 'contact_enabled' => false ), $fields )['contact_enabled'], false );
+
+// Workflow steps.
+$notices = array();
+set_error_handler(
+	static function ( $level, $message ) use ( &$notices ) {
+		$notices[] = $message;
+		return true;
+	}
+);
+$steps = LeadLoop_Workflows::sanitize_steps(
+	array(
+		array( 'type' => 'condition', 'rule' => 'field_empty', 'field_id' => 'text_1' ),
+		array( 'type' => 'condition', 'rule' => 'field_equals', 'field_id' => 'text_1', 'value' => array( 'x' ) ),
+		array( 'type' => 'condition', 'rule' => 'field_greater', 'field_id' => 'number_1', 'value' => 100 ),
+	)
+);
+restore_error_handler();
+check( 'workflow: condition without a value saves an empty value', $steps[0]['value'] ?? null, '' );
+check( 'workflow: condition with an array value saves an empty value', $steps[1]['value'] ?? null, '' );
+check( 'workflow: condition with a number keeps it as text', $steps[2]['value'] ?? null, '100' );
+check( 'workflow: no PHP warnings or notices', $notices, array() );
 
 echo $failures ? "\n$failures FAILED\n" : "\nALL PASSED\n";
 exit( $failures ? 1 : 0 );

@@ -24,16 +24,18 @@ class LeadLoop_Workflow_Engine {
 
 	/**
 	 * Runs started from inside another run beyond this depth are ignored,
-	 * which stops workflows that trigger each other in a circle.
+	 * which stops workflows that trigger each other in a circle. The depth
+	 * is stored with each run, so it also holds across wait steps.
 	 */
 	const MAX_NESTING = 5;
 
 	/**
-	 * How many runs are currently being processed inside each other.
+	 * Depth given to a run that starts now: 0 outside a run, otherwise one
+	 * more than the depth of the run being processed.
 	 *
 	 * @var int
 	 */
-	private static $nesting = 0;
+	private static $next_depth = 0;
 
 	/**
 	 * Hooks the triggers and the scheduled runner.
@@ -131,7 +133,7 @@ class LeadLoop_Workflow_Engine {
 	 * Resumes every waiting run whose time has come.
 	 */
 	public static function process_due_runs() {
-		LeadLoop_Workflow_Runs::fail_stuck( self::STUCK_AFTER );
+		LeadLoop_Workflow_Runs::fail_stuck( self::STUCK_AFTER, self::log_line( __( 'Failed: the workflow was interrupted before it could finish.', 'leadloop' ) ) );
 
 		foreach ( LeadLoop_Workflow_Runs::due_ids( self::BATCH_SIZE ) as $run_id ) {
 			self::process_run( $run_id );
@@ -171,11 +173,11 @@ class LeadLoop_Workflow_Engine {
 	 * @param int   $submission_id Submission that started the run, or 0.
 	 */
 	private static function start( array $workflow, $contact_id, $submission_id ) {
-		if ( ! $contact_id || self::$nesting >= self::MAX_NESTING ) {
+		if ( ! $contact_id || self::$next_depth >= self::MAX_NESTING ) {
 			return;
 		}
 
-		$run_id = LeadLoop_Workflow_Runs::create( $workflow['id'], $contact_id, $submission_id );
+		$run_id = LeadLoop_Workflow_Runs::create( $workflow['id'], $contact_id, $submission_id, self::$next_depth );
 
 		if ( $run_id ) {
 			self::process_run( $run_id );
@@ -201,7 +203,8 @@ class LeadLoop_Workflow_Engine {
 		$workflow = LeadLoop_Workflows::get( $run['workflow_id'] );
 		$contact  = LeadLoop_Contacts::get( $run['contact_id'] );
 
-		++self::$nesting;
+		$outer_depth      = self::$next_depth;
+		self::$next_depth = $run['depth'] + 1;
 
 		try {
 			$run = self::advance( $run, $workflow, $contact );
@@ -210,7 +213,7 @@ class LeadLoop_Workflow_Engine {
 			$run['log'][]  = self::log_line( __( 'The workflow failed with an unexpected error.', 'leadloop' ) );
 		}
 
-		--self::$nesting;
+		self::$next_depth = $outer_depth;
 
 		LeadLoop_Workflow_Runs::save( $run );
 	}

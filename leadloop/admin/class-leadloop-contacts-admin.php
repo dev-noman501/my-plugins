@@ -94,7 +94,7 @@ class LeadLoop_Contacts_Admin {
 	 * @return string
 	 */
 	public static function contacts_url( array $filters = array() ) {
-		return add_query_arg( array_filter( $filters ), admin_url( 'admin.php?page=' . self::PAGE_CONTACTS ) );
+		return add_query_arg( urlencode_deep( array_filter( $filters ) ), admin_url( 'admin.php?page=' . self::PAGE_CONTACTS ) );
 	}
 
 	/**

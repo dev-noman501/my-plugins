@@ -89,6 +89,9 @@ class LeadLoop_Calculator {
 					return null;
 				}
 				$field_id = substr( $formula, $index + 1, $end - $index - 1 );
+				if ( ! preg_match( '/^[a-z0-9_]*$/', $field_id ) ) {
+					return null;
+				}
 				$tokens[] = isset( $numbers[ $field_id ] ) ? (float) $numbers[ $field_id ] : 0.0;
 				$index    = $end + 1;
 				continue;

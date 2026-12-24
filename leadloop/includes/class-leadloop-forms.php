@@ -21,6 +21,16 @@ class LeadLoop_Forms {
 	const MAX_OPTIONS   = 200;
 
 	/**
+	 * Smallest and largest value in pixels of each style size.
+	 */
+	const STYLE_LIMITS = array(
+		'radius'    => array( 0, 50 ),
+		'font_size' => array( 10, 40 ),
+		'gap'       => array( 0, 80 ),
+		'max_width' => array( 240, 2000 ),
+	);
+
+	/**
 	 * Registers the private post type that holds forms.
 	 */
 	public static function register_post_type() {
@@ -194,7 +204,13 @@ class LeadLoop_Forms {
 		}
 
 		foreach ( array_slice( $raw_fields, 0, self::MAX_FIELDS ) as $raw ) {
-			if ( ! is_array( $raw ) || empty( $raw['type'] ) || ! LeadLoop_Field_Types::exists( $raw['type'] ) ) {
+			if ( ! is_array( $raw ) ) {
+				continue;
+			}
+
+			$raw = self::scalars_only( $raw, 'options' );
+
+			if ( empty( $raw['type'] ) || ! LeadLoop_Field_Types::exists( $raw['type'] ) ) {
 				continue;
 			}
 
@@ -253,7 +269,7 @@ class LeadLoop_Forms {
 	 */
 	public static function sanitize_settings( $raw, array $fields ) {
 		$defaults = self::default_settings();
-		$raw      = is_array( $raw ) ? $raw : array();
+		$raw      = is_array( $raw ) ? self::scalars_only( $raw, 'style' ) : array();
 
 		$field_ids_by_type = array();
 		foreach ( $fields as $field ) {
@@ -289,13 +305,14 @@ class LeadLoop_Forms {
 			$settings['submit_label'] = $defaults['submit_label'];
 		}
 
-		$raw_style = isset( $raw['style'] ) && is_array( $raw['style'] ) ? $raw['style'] : array();
+		$raw_style = isset( $raw['style'] ) && is_array( $raw['style'] ) ? self::scalars_only( $raw['style'] ) : array();
 
 		foreach ( $defaults['style'] as $key => $default ) {
 			if ( is_bool( $default ) ) {
 				$settings['style'][ $key ] = ! empty( $raw_style[ $key ] );
 			} elseif ( is_int( $default ) ) {
-				$settings['style'][ $key ] = isset( $raw_style[ $key ] ) ? min( 2000, absint( $raw_style[ $key ] ) ) : $default;
+				list( $minimum, $maximum ) = self::STYLE_LIMITS[ $key ];
+				$settings['style'][ $key ] = isset( $raw_style[ $key ] ) ? min( $maximum, max( $minimum, absint( $raw_style[ $key ] ) ) ) : $default;
 			} else {
 				$color                     = sanitize_hex_color( $raw_style[ $key ] ?? '' );
 				$settings['style'][ $key ] = $color ? $color : $default;
@@ -317,6 +334,24 @@ class LeadLoop_Forms {
 		$merged['style'] = array_merge( $defaults['style'], isset( $settings['style'] ) && is_array( $settings['style'] ) ? $settings['style'] : array() );
 
 		return $merged;
+	}
+
+	/**
+	 * Drops the values that are not plain text, numbers or booleans, so the
+	 * sanitizers never receive a nested array where they expect one value.
+	 *
+	 * @param array  $raw      Raw data from the builder.
+	 * @param string $list_key Key that may hold a list and is kept as it is.
+	 * @return array
+	 */
+	private static function scalars_only( array $raw, $list_key = '' ) {
+		foreach ( $raw as $key => $value ) {
+			if ( ! is_scalar( $value ) && $key !== $list_key ) {
+				unset( $raw[ $key ] );
+			}
+		}
+
+		return $raw;
 	}
 
 	/**
@@ -376,6 +411,7 @@ class LeadLoop_Forms {
 				continue;
 			}
 
+			$raw   = self::scalars_only( $raw );
 			$label = self::plain_text( $raw['label'] ?? '' );
 
 			if ( '' === $label || isset( $options[ $label ] ) ) {

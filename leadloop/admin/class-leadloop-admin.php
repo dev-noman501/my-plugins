@@ -286,7 +286,7 @@ class LeadLoop_Admin {
 	 * @return string
 	 */
 	public static function export_url( $action, array $filters ) {
-		$url = add_query_arg( array_merge( array( 'action' => $action ), $filters ), admin_url( 'admin-post.php' ) );
+		$url = add_query_arg( array_merge( array( 'action' => $action ), urlencode_deep( $filters ) ), admin_url( 'admin-post.php' ) );
 
 		return wp_nonce_url( $url, $action );
 	}

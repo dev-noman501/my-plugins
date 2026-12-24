@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class LeadLoop_Installer {
 
-	const DB_VERSION        = '4';
+	const DB_VERSION        = '5';
 	const DB_VERSION_OPTION = 'leadloop_db_version';
 
 	/**
@@ -103,6 +103,7 @@ class LeadLoop_Installer {
 				submission_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				step_index int(10) unsigned NOT NULL DEFAULT 0,
 				next_step varchar(64) NOT NULL DEFAULT '',
+				depth smallint(5) unsigned NOT NULL DEFAULT 0,
 				status varchar(20) NOT NULL,
 				run_at datetime NOT NULL,
 				log longtext NOT NULL,
@@ -115,6 +116,7 @@ class LeadLoop_Installer {
 			) {$charset_collate};"
 		);
 
-		update_option( self::DB_VERSION_OPTION, self::DB_VERSION, false );
+		// Autoloaded, because the version is checked on every request.
+		update_option( self::DB_VERSION_OPTION, self::DB_VERSION, true );
 	}
 }

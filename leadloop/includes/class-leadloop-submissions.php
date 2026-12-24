@@ -137,6 +137,58 @@ class LeadLoop_Submissions {
 	}
 
 	/**
+	 * Lists the submissions in which an email field holds the given address,
+	 * whether or not they are linked to a contact.
+	 *
+	 * @param string $email Email address.
+	 * @return array
+	 */
+	public static function with_email( $email ) {
+		global $wpdb;
+
+		$email = LeadLoop_Contacts::normalize_email( $email );
+
+		if ( '' === $email ) {
+			return array();
+		}
+
+		$table = self::table_name();
+		$like  = '%' . $wpdb->esc_like( trim( wp_json_encode( $email ), '"' ) ) . '%';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE entry LIKE %s ORDER BY id DESC", $like ), ARRAY_A );
+
+		// The LIKE only narrows the rows down; the address must be the value of an email field.
+		return array_values(
+			array_filter(
+				array_map( array( __CLASS__, 'hydrate' ), $rows ? $rows : array() ),
+				static function ( $submission ) use ( $email ) {
+					foreach ( $submission['entry'] as $answer ) {
+						if ( 'email' === ( $answer['type'] ?? '' ) && LeadLoop_Contacts::normalize_email( $answer['value'] ?? '' ) === $email ) {
+							return true;
+						}
+					}
+
+					return false;
+				}
+			)
+		);
+	}
+
+	/**
+	 * Links a submission to its contact.
+	 *
+	 * @param int $submission_id Submission ID.
+	 * @param int $contact_id    Contact ID.
+	 */
+	public static function set_contact( $submission_id, $contact_id ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->update( self::table_name(), array( 'contact_id' => (int) $contact_id ), array( 'id' => (int) $submission_id ), array( '%d' ), array( '%d' ) );
+	}
+
+	/**
 	 * Unlinks the submissions of a contact that is being deleted.
 	 *
 	 * @param int $contact_id Contact ID.

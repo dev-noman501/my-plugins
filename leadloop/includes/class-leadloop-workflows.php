@@ -365,7 +365,7 @@ class LeadLoop_Workflows {
 					'rule'     => $rule,
 					'tag'      => self::single_tag( $raw['tag'] ?? '' ),
 					'field_id' => preg_replace( '/[^a-z0-9_]/', '', strtolower( is_string( $raw['field_id'] ?? null ) ? $raw['field_id'] : '' ) ),
-					'value'    => sanitize_text_field( is_scalar( $raw['value'] ?? '' ) ? (string) $raw['value'] : '' ),
+					'value'    => sanitize_text_field( is_scalar( $raw['value'] ?? null ) ? (string) $raw['value'] : '' ),
 				);
 		}
 	}

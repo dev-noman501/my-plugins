@@ -1809,15 +1809,21 @@
 	 *
 	 * @param {string} labelText Label.
 	 * @param {string} key       Style setting name.
+	 * @param {number} minimum   Smallest allowed value.
 	 * @param {number} maximum   Largest allowed value.
 	 * @return {HTMLElement} Control.
 	 */
-	function pixelControl( labelText, key, maximum ) {
+	function pixelControl( labelText, key, minimum, maximum ) {
 		var input = textInput( state.form.settings.style[ key ], function ( value ) {
-			var size = Math.min( maximum, Math.max( 0, parseInt( value, 10 ) || 0 ) );
+			var size = Math.min( maximum, Math.max( minimum, parseInt( value, 10 ) || 0 ) );
 
 			changeStyle( key, size );
-		}, { type: 'number', min: 0, max: maximum, step: 1 } );
+		}, { type: 'number', min: minimum, max: maximum, step: 1 } );
+
+		// Show the value that was kept when the typed one was outside the limits.
+		input.addEventListener( 'blur', function () {
+			input.value = state.form.settings.style[ key ];
+		} );
 
 		return labelled( labelText, el( 'div', { class: 'llb-suffix-input' }, [ input, el( 'span', { class: 'llb-suffix', text: 'px', 'aria-hidden': 'true' } ) ] ) );
 	}
@@ -1840,12 +1846,12 @@
 
 		panel.appendChild( panelSection( __( 'Sizes', 'leadloop' ), [
 			el( 'div', { class: 'llb-control-row' }, [
-				pixelControl( __( 'Corner roundness', 'leadloop' ), 'radius', 50 ),
-				pixelControl( __( 'Text size', 'leadloop' ), 'font_size', 40 ),
+				pixelControl( __( 'Corner roundness', 'leadloop' ), 'radius', 0, 50 ),
+				pixelControl( __( 'Text size', 'leadloop' ), 'font_size', 10, 40 ),
 			] ),
 			el( 'div', { class: 'llb-control-row' }, [
-				pixelControl( __( 'Space between fields', 'leadloop' ), 'gap', 80 ),
-				pixelControl( __( 'Form width', 'leadloop' ), 'max_width', 2000 ),
+				pixelControl( __( 'Space between fields', 'leadloop' ), 'gap', 0, 80 ),
+				pixelControl( __( 'Form width', 'leadloop' ), 'max_width', 240, 2000 ),
 			] ),
 			toggle( __( 'Full-width submit button', 'leadloop' ), state.form.settings.style.button_full, function ( checked ) {
 				changeStyle( 'button_full', checked );

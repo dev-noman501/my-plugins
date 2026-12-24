@@ -132,11 +132,17 @@ class LeadLoop_REST {
 		}
 
 		$page_url      = is_string( $params['page_url'] ?? null ) ? $params['page_url'] : '';
-		$contact_id    = LeadLoop_Contact_Sync::from_submission( $form, $result['entry'] );
-		$submission_id = LeadLoop_Submissions::insert( $form['id'], $result['entry'], $page_url, $contact_id );
+		$submission_id = LeadLoop_Submissions::insert( $form['id'], $result['entry'], $page_url );
 
 		if ( ! $submission_id ) {
 			return new WP_Error( 'leadloop_save_failed', __( 'Your submission could not be saved. Please try again.', 'leadloop' ), array( 'status' => 500 ) );
+		}
+
+		// The contact is saved only once the submission is, so a failed save starts no workflow.
+		$contact_id = LeadLoop_Contact_Sync::from_submission( $form, $result['entry'] );
+
+		if ( $contact_id ) {
+			LeadLoop_Submissions::set_contact( $submission_id, $contact_id );
 		}
 
 		LeadLoop_Rate_Limiter::hit( $form['id'] );

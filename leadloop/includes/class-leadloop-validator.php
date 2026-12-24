@@ -147,7 +147,7 @@ class LeadLoop_Validator {
 	 * @return array
 	 */
 	private static function check_number( array $field, $raw, array $result ) {
-		if ( ! is_numeric( $raw ) ) {
+		if ( ! is_numeric( $raw ) || ! is_finite( (float) $raw ) ) {
 			$result['error'] = __( 'Please enter a number.', 'leadloop' );
 			return $result;
 		}

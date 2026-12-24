@@ -20,6 +20,7 @@
 	{ "formula": "2 3", "numbers": {}, "expected": null },
 	{ "formula": "5.", "numbers": {}, "expected": null },
 	{ "formula": "{qty", "numbers": { "qty": 1 }, "expected": null },
+	{ "formula": "{a b} + 5", "numbers": {}, "expected": null },
 	{ "formula": "alert(1)", "numbers": {}, "expected": null },
 	{ "formula": "2 ** 3", "numbers": {}, "expected": null }
 ]

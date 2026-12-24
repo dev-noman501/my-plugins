@@ -96,6 +96,26 @@
 	}
 
 	/**
+	 * Formats a result with a fixed number of decimals, rounding halves away
+	 * from zero as number_format() does on the server.
+	 *
+	 * @param {number} value    Result of a calculation.
+	 * @param {number} decimals Number of decimals.
+	 * @return {string} Formatted number.
+	 */
+	function formatResult( value, decimals ) {
+		var shifted = Number( Math.abs( value ) + 'e' + decimals );
+		var rounded = Number( Math.round( shifted ) + 'e-' + decimals );
+
+		// Very large values are written with an exponent and cannot be shifted this way.
+		if ( ! isFinite( rounded ) ) {
+			return value.toFixed( decimals );
+		}
+
+		return ( value < 0 && rounded !== 0 ? '-' : '' ) + rounded.toFixed( decimals );
+	}
+
+	/**
 	 * Reads the current value of every field in a form.
 	 *
 	 * @param {HTMLFormElement} form Form element.
@@ -161,7 +181,7 @@
 
 				result = result === null ? 0 : result;
 				numbers[ fieldId ] = result;
-				wrapper.querySelector( '.leadloop-calculation' ).textContent = calculation.prefix + result.toFixed( calculation.decimals );
+				wrapper.querySelector( '.leadloop-calculation' ).textContent = calculation.prefix + formatResult( result, calculation.decimals );
 			} else {
 				numbers[ fieldId ] = 0;
 			}

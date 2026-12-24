@@ -26,8 +26,8 @@ The site tests read everything site-specific from environment variables:
 
 | Command | Checks |
 |---|---|
-| `php unit/backend-test.php <plugin-dir>` | Calculator, form sanitizer and validator |
-| `node unit/formula-test.js <plugin-dir>` | The JavaScript formula evaluator against the same cases as PHP |
+| `php unit/backend-test.php <plugin-dir>` | Calculator, result rounding, form sanitizer, validator and workflow step sanitizer |
+| `node unit/formula-test.js <plugin-dir>` | The JavaScript formula evaluator and result rounding against the same cases as PHP |
 
 ## site/ without a WordPress site
 
@@ -53,7 +53,8 @@ Run from the `site/` folder. Each script prints `PASS` / `FAIL` lines and a tota
 | `e2e-workflows-ui.js` | Workflow list, editor, activity view, responsive widths | Nothing |
 | `e2e-webhook.js` | Webhook step. Opens a listener on port 8080 of this computer | Nothing |
 | `e2e-fixes.js` | Fixes made after the code review | Nothing |
-| `e2e-privacy.js` | Personal data export and erase | Nothing |
+| `e2e-fixes2.js` | Fixes made after the second code review: loop guard across scheduled runs, searches with `&` and `#`, style limits, nested values, numbers that are not finite. Takes about six minutes | Nothing |
+| `e2e-privacy.js` | Personal data export and erase, also for submissions whose contact was deleted | Nothing |
 | `e2e-extra.js <form-id> <page-id>` | "New contact" trigger with a tag condition; removes the form and page of `e2e.js` | Nothing |
 | `e2e-uninstall.js <plugin-dir> <backup-dir>` | Full uninstall cycle. Deletes the plugin and ALL its data, then restores the folder from the backup | An empty plugin install |
 | `builder-notice-check.js` | Notices of other plugins stay outside the builder | Nothing |

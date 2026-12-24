@@ -51,9 +51,10 @@ class LeadLoop_Workflow_Runs {
 	 * @param int $workflow_id   Workflow ID.
 	 * @param int $contact_id    Contact ID.
 	 * @param int $submission_id Submission that started the run, or 0.
+	 * @param int $depth         How many runs led to this one; 0 for a run not started by another run.
 	 * @return int Run ID, or 0 on failure.
 	 */
-	public static function create( $workflow_id, $contact_id, $submission_id ) {
+	public static function create( $workflow_id, $contact_id, $submission_id, $depth = 0 ) {
 		global $wpdb;
 
 		$now = current_time( 'mysql', true );
@@ -66,13 +67,14 @@ class LeadLoop_Workflow_Runs {
 				'contact_id'    => (int) $contact_id,
 				'submission_id' => (int) $submission_id,
 				'step_index'    => 0,
+				'depth'         => (int) $depth,
 				'status'        => self::STATUS_WAITING,
 				'run_at'        => $now,
 				'log'           => '[]',
 				'created_at'    => $now,
 				'updated_at'    => $now,
 			),
-			array( '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s' )
+			array( '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s' )
 		);
 
 		return $inserted ? (int) $wpdb->insert_id : 0;
@@ -157,16 +159,25 @@ class LeadLoop_Workflow_Runs {
 	 *
 	 * A run only stays in that state when the process working on it died.
 	 *
-	 * @param int $older_than_seconds Age after which a running run counts as stuck.
+	 * @param int   $older_than_seconds Age after which a running run counts as stuck.
+	 * @param array $log_line           History line (time and message) that explains the failure.
 	 */
-	public static function fail_stuck( $older_than_seconds ) {
+	public static function fail_stuck( $older_than_seconds, array $log_line ) {
 		global $wpdb;
 
 		$table  = self::table_name();
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - (int) $older_than_seconds );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = %s WHERE status = %s AND updated_at < %s", self::STATUS_FAILED, self::STATUS_RUNNING, $cutoff ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE status = %s AND updated_at < %s", self::STATUS_RUNNING, $cutoff ), ARRAY_A );
+
+		foreach ( $rows ? $rows : array() as $row ) {
+			$run           = self::hydrate( $row );
+			$run['status'] = self::STATUS_FAILED;
+			$run['log'][]  = $log_line;
+
+			self::save( $run );
+		}
 	}
 
 	/**
@@ -290,6 +301,7 @@ class LeadLoop_Workflow_Runs {
 			'submission_id' => (int) $row['submission_id'],
 			'step_index'    => (int) $row['step_index'],
 			'next_step'     => (string) ( $row['next_step'] ?? '' ),
+			'depth'         => (int) ( $row['depth'] ?? 0 ),
 			'status'        => $row['status'],
 			'run_at'        => $row['run_at'],
 			'log'           => is_array( $log ) ? $log : array(),

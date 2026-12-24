@@ -142,7 +142,8 @@ class LeadLoop_Tags {
 			)
 		);
 
-		return $inserted ? (int) $wpdb->insert_id : 0;
+		// A failed insert can mean another request created the same tag a moment ago.
+		return $inserted ? (int) $wpdb->insert_id : self::find_id( $name );
 	}
 
 	/**

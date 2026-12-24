@@ -306,7 +306,7 @@ Use it to pass every new contact to a CRM or an automation tool that gives you a
 
 ## 12. Privacy
 
-LeadLoop works with the WordPress privacy tools. **Tools > Export Personal Data** includes a person's contact record and the submissions linked to it, and **Tools > Erase Personal Data** deletes them. Suggested text for your privacy policy is added to the WordPress privacy policy guide.
+LeadLoop works with the WordPress privacy tools. **Tools > Export Personal Data** includes a person's contact record, the submissions linked to it and the submissions that contain their email address, and **Tools > Erase Personal Data** deletes them. Suggested text for your privacy policy is added to the WordPress privacy policy guide.
 
 ## 13. For developers
 

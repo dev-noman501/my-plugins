@@ -215,7 +215,7 @@ const mailCount = async ( query ) => ( await ( await fetch( MAILPIT + '/search?q
 	check( 'all QA workflows deleted from the list (' + qaCount + ') with a notice', qaCount === 1 && /Workflow deleted/.test( deleteNotice ), qaCount + ' / ' + deleteNotice );
 	await page.goto( SITE + '/wp-admin/admin.php?page=leadloop-contacts&s=' + short, { waitUntil: 'load' } );
 	const contactRows = page.locator( '.wp-list-table tbody tr:not(.no-items)' );
-	await Promise.all( [ page.waitForNavigation( { waitUntil: 'load' } ), contactRows.filter( { hasText: mailHigh } ).locator( 'a.row-title, td a' ).first().click() ] );
+	await Promise.all( [ page.waitForNavigation( { waitUntil: 'load' } ), contactRows.filter( { hasText: mailHigh } ).locator( 'a.leadloop-table__title' ).first().click() ] );
 	const afterDelete = ( await page.locator( 'body' ).innerText() );
 	check( 'contact page still opens after its workflow was deleted, without PHP errors', ! ( await phpNoise( page ) ) && afterDelete.includes( mailHigh ) && ! afterDelete.includes( title ) );
 

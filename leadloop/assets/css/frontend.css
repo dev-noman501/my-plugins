@@ -1,0 +1,197 @@
+/* LeadLoop front-end form. Colours and sizes come from CSS variables set per form. */
+
+.leadloop-form-wrap {
+	max-width: var(--leadloop-max-width, 720px);
+	margin-left: auto;
+	margin-right: auto;
+	font-size: var(--leadloop-font-size, 16px);
+	color: var(--leadloop-text, #111827);
+	box-sizing: border-box;
+}
+
+.leadloop-form-wrap *,
+.leadloop-form-wrap *::before,
+.leadloop-form-wrap *::after {
+	box-sizing: inherit;
+}
+
+.leadloop-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--leadloop-gap, 18px);
+}
+
+.leadloop-field {
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.leadloop-field--half {
+	grid-column: span 1;
+}
+
+.leadloop-label {
+	display: block;
+	margin-bottom: 6px;
+	padding: 0;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--leadloop-label, #1f2937);
+}
+
+.leadloop-required {
+	color: #dc2626;
+}
+
+.leadloop-input {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0.65em 0.85em;
+	font: inherit;
+	line-height: 1.4;
+	color: var(--leadloop-text, #111827);
+	background-color: var(--leadloop-input-bg, #ffffff);
+	border: 1px solid var(--leadloop-border, #d1d5db);
+	border-radius: var(--leadloop-radius, 8px);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea.leadloop-input {
+	resize: vertical;
+	min-height: 7em;
+}
+
+.leadloop-input:focus-visible,
+.leadloop-choice input:focus-visible,
+.leadloop-submit:focus-visible {
+	outline: 2px solid var(--leadloop-accent, #2563eb);
+	outline-offset: 2px;
+}
+
+.leadloop-input:focus {
+	border-color: var(--leadloop-accent, #2563eb);
+}
+
+.leadloop-choices {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.leadloop-choice {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.leadloop-choice input {
+	margin: 0.2em 0 0;
+	accent-color: var(--leadloop-accent, #2563eb);
+}
+
+.leadloop-calculation {
+	display: block;
+	padding: 0.65em 0.85em;
+	font-weight: 700;
+	background-color: rgba(0, 0, 0, 0.04);
+	border-radius: var(--leadloop-radius, 8px);
+}
+
+.leadloop-help {
+	margin: 6px 0 0;
+	font-size: 0.875em;
+	opacity: 0.75;
+}
+
+.leadloop-error {
+	margin: 6px 0 0;
+	font-size: 0.875em;
+	color: #b91c1c;
+}
+
+.leadloop-field.has-error .leadloop-input {
+	border-color: #dc2626;
+}
+
+.leadloop-hp {
+	position: absolute;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.leadloop-actions {
+	margin-top: var(--leadloop-gap, 18px);
+}
+
+.leadloop-submit {
+	display: inline-block;
+	padding: 0.75em 1.6em;
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--leadloop-button-text, #ffffff);
+	background-color: var(--leadloop-accent, #2563eb);
+	border: 0;
+	border-radius: var(--leadloop-radius, 8px);
+	cursor: pointer;
+	transition: filter 0.15s ease, transform 0.05s ease;
+}
+
+.leadloop-actions--full .leadloop-submit {
+	width: 100%;
+}
+
+.leadloop-submit:hover {
+	filter: brightness(0.92);
+}
+
+.leadloop-submit:active {
+	transform: translateY(1px);
+}
+
+.leadloop-submit[disabled] {
+	opacity: 0.65;
+	cursor: progress;
+}
+
+.leadloop-message {
+	margin-top: var(--leadloop-gap, 18px);
+	padding: 0.85em 1em;
+	border-radius: var(--leadloop-radius, 8px);
+}
+
+.leadloop-message.is-success {
+	color: #14532d;
+	background-color: #dcfce7;
+	white-space: pre-line;
+}
+
+.leadloop-message.is-error {
+	color: #7f1d1d;
+	background-color: #fee2e2;
+}
+
+.leadloop-notice {
+	padding: 0.75em 1em;
+	color: #78350f;
+	background-color: #fef3c7;
+	border-radius: 8px;
+}
+
+.leadloop-form-wrap [hidden] {
+	display: none !important;
+}
+
+@media (max-width: 600px) {
+	.leadloop-field--half {
+		grid-column: 1 / -1;
+	}
+}

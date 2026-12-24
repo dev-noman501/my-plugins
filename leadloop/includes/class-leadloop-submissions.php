@@ -12,6 +12,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class LeadLoop_Submissions {
 
+	const MAX_URL_LENGTH = 2083;
+
 	/**
 	 * Returns the submissions table name.
 	 *
@@ -35,6 +37,13 @@ class LeadLoop_Submissions {
 	public static function insert( $form_id, array $entry, $page_url, $contact_id = 0 ) {
 		global $wpdb;
 
+		$page_url = esc_url_raw( $page_url );
+
+		// A URL that does not fit the column is left out so the submission is still saved.
+		if ( strlen( $page_url ) > self::MAX_URL_LENGTH ) {
+			$page_url = '';
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$inserted = $wpdb->insert(
 			self::table_name(),
@@ -42,7 +51,7 @@ class LeadLoop_Submissions {
 				'form_id'    => (int) $form_id,
 				'contact_id' => (int) $contact_id,
 				'entry'      => wp_json_encode( $entry ),
-				'page_url'   => esc_url_raw( $page_url ),
+				'page_url'   => $page_url,
 				'created_at' => current_time( 'mysql', true ),
 			),
 			array( '%d', '%d', '%s', '%s', '%s' )

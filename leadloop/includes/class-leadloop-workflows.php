@@ -307,7 +307,7 @@ class LeadLoop_Workflows {
 			$step_id = sanitize_key( $raw['id'] ?? '' );
 
 			if ( '' === $step_id || in_array( $step_id, $used_ids, true ) ) {
-				$step_id = 's_' . wp_generate_password( 8, false );
+				$step_id = 's_' . strtolower( wp_generate_password( 8, false ) );
 			}
 
 			$used_ids[] = $step_id;

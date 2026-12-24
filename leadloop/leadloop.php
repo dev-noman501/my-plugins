@@ -8,7 +8,6 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       leadloop
- * Domain Path:       /languages
  *
  * @package LeadLoop
  */
@@ -32,6 +31,7 @@ require_once LEADLOOP_DIR . 'includes/class-leadloop-rate-limiter.php';
 require_once LEADLOOP_DIR . 'includes/class-leadloop-workflows.php';
 require_once LEADLOOP_DIR . 'includes/class-leadloop-workflow-runs.php';
 require_once LEADLOOP_DIR . 'includes/class-leadloop-workflow-engine.php';
+require_once LEADLOOP_DIR . 'includes/class-leadloop-privacy.php';
 require_once LEADLOOP_DIR . 'includes/class-leadloop-validator.php';
 require_once LEADLOOP_DIR . 'includes/class-leadloop-mailer.php';
 require_once LEADLOOP_DIR . 'includes/class-leadloop-renderer.php';
@@ -61,6 +61,7 @@ function leadloop_boot() {
 	add_action( 'rest_api_init', array( 'LeadLoop_REST', 'register_routes' ) );
 
 	LeadLoop_Workflow_Engine::register();
+	LeadLoop_Privacy::register();
 
 	if ( is_admin() ) {
 		require_once LEADLOOP_DIR . 'admin/class-leadloop-admin.php';

@@ -6,6 +6,8 @@ This guide walks through the plugin screen by screen, using one example: a "Quot
 
 ## Contents
 
+- [Quick start: your first form in 5 minutes](#quick-start-your-first-form-in-5-minutes)
+
 1. [Install](#1-install)
 2. [Build a form](#2-build-a-form)
 3. [Add a calculation](#3-add-a-calculation)
@@ -14,8 +16,24 @@ This guide walks through the plugin screen by screen, using one example: a "Quot
 6. [Read submissions](#6-read-submissions)
 7. [Contacts and tags](#7-contacts-and-tags)
 8. [Workflows (automation)](#8-workflows-automation)
-9. [Good to know](#9-good-to-know)
-10. [For developers](#10-for-developers)
+9. [Workflow recipes](#9-workflow-recipes)
+10. [Good to know](#10-good-to-know)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Privacy](#12-privacy)
+13. [For developers](#13-for-developers)
+
+## Quick start: your first form in 5 minutes
+
+1. Activate the plugin, then open **LeadLoop > Add New**.
+2. Type a name for the form at the top, for example "Contact us".
+3. Click **Text**, **Email** and **Paragraph** in the left column. Click each field in the form and change its label on the right (Name, Email, Message). Switch **Required** on for the ones people must fill in.
+4. Press **Save form**.
+5. Press **Copy** next to the shortcode at the top.
+6. Open the page where the form should appear, paste the shortcode and update the page.
+7. Open the page as a visitor and send the form once to try it.
+8. Look under **LeadLoop > Submissions**: your test is there. Under **LeadLoop > Contacts** you are now a contact.
+
+That is a working form. The rest of this guide explains each screen, and section 9 has ready-made automations you can copy.
 
 ## 1. Install
 
@@ -195,7 +213,73 @@ Click the numbers under **Runs** to open the activity view: who entered the work
 
 ![Workflow activity](docs/screenshots/21-workflow-activity.png)
 
-## 9. Good to know
+## 9. Workflow recipes
+
+Each recipe lists the trigger and the steps in order. Create it under **LeadLoop > Workflows > Add New Workflow**, switch it on and save.
+
+### Recipe 1 – Thank every new lead straight away
+
+Use it when you want a personal reply the moment someone sends a form.
+
+| | Setting |
+|---|---|
+| Trigger | A form is submitted → choose your form |
+| Step 1 | Send an email → to **The contact** → subject `Thanks for your request, {name}` → write your message |
+
+Tip: open **Available merge tags** in the email step and click a tag to add the person's name or one of their answers.
+
+### Recipe 2 – Remind people who have not booked yet
+
+Use it for a follow-up a few days later that stops by itself once the person becomes a customer.
+
+| | Setting |
+|---|---|
+| Trigger | A tag is added to a contact → tag `new lead` |
+| Step 1 | Wait → 2 days |
+| Step 2 | Continue only if → **The contact does not have the tag** → `customer` |
+| Step 3 | Send an email → to **The contact** → your reminder |
+
+How it works: in the form's **Settings** tab, type `new lead` under "Tags to add". Every person who sends the form gets that tag, which starts this workflow. When someone books, open the contact and add the tag `customer`; the reminder is then skipped for that person.
+
+### Recipe 3 – Tell your team about large requests
+
+Use it with a form that has a Calculation field, so only requests above an amount reach your sales inbox.
+
+| | Setting |
+|---|---|
+| Trigger | A form is submitted → choose your form |
+| Step 1 | Continue only if → **An answer is greater than** → choose the Calculation field → `300` |
+| Step 2 | Add tags → `big job` |
+| Step 3 | Send an email → to **Another address** → your team's address → subject `Large request from {name}` → message `{all_fields}` |
+
+### Recipe 4 – Send new contacts to another app
+
+Use it to pass every new contact to a CRM or an automation tool that gives you a webhook address.
+
+| | Setting |
+|---|---|
+| Trigger | A new contact is created |
+| Step 1 | Send a webhook → paste the webhook address from the other app |
+
+### Recipe 5 – A short email series
+
+| | Setting |
+|---|---|
+| Trigger | A form is submitted → choose your form |
+| Step 1 | Send an email → the first message |
+| Step 2 | Wait → 1 day |
+| Step 3 | Send an email → the second message |
+| Step 4 | Wait → 3 days |
+| Step 5 | Send an email → the third message |
+
+### Checking a workflow
+
+1. Switch the workflow on and save it.
+2. Send the form yourself, using an email address you can read.
+3. Open **LeadLoop > Workflows** and click the numbers under **Runs**. You should see yourself with the status Waiting, Finished or Stopped, and a history line for each step.
+4. To test a wait quickly, set it to 1 minute, try it, then change it back.
+
+## 10. Good to know
 
 - A workflow runs only while it is switched on, and only for people saved as a contact. A submission with no email address and no phone number does not start a workflow.
 - Waits rely on WordPress's scheduled tasks (WP-Cron), which only run when someone visits the site. On a quiet site the step after a wait can start late. A real server cron job that calls `wp-cron.php` every minute makes the timing reliable.
@@ -204,7 +288,27 @@ Click the numbers under **Runs** to open the activity view: who entered the work
 - The form needs JavaScript to submit.
 - Deleting the plugin from the Plugins screen removes all forms, submissions, contacts, tags, workflows and their history.
 
-## 10. For developers
+## 11. Troubleshooting
+
+**The form does not appear on the page.** Check that the shortcode was pasted completely, including the square brackets, and that the number is the one shown next to your form under **LeadLoop > All Forms**.
+
+**I do not receive the notification email.** Open the form, go to the **Emails** tab and check that "Email me each submission" is on and the address is right. The submission itself is always saved under **LeadLoop > Submissions**, even when an email does not arrive. If no email from your site arrives at all (for example password reset emails), the site's mail sending needs to be set up by your host or with an SMTP plugin.
+
+**A workflow did not start.** Check three things: the workflow is switched on; the form saves people as contacts (form **Settings** tab); and the submission contained an email address or a phone number.
+
+**A workflow stopped early.** Open its activity view and read the history of that person. "Condition not met" means a **Continue only if** step was not true for them.
+
+**The step after a wait is late.** WordPress only runs scheduled tasks when someone visits the site. Ask your host to set up a cron job that calls `wp-cron.php` every minute.
+
+**A message says "You have sent this form several times in a short while".** One visitor can send the same form 5 times in 10 minutes. Wait a few minutes and try again.
+
+**The total of a calculation is 0.** Give every option of the Dropdown, Single Choice or Checkboxes field a number in its **Value** box, and check that the formula uses the right field tags.
+
+## 12. Privacy
+
+LeadLoop works with the WordPress privacy tools. **Tools > Export Personal Data** includes a person's contact record and the submissions linked to it, and **Tools > Erase Personal Data** deletes them. Suggested text for your privacy policy is added to the WordPress privacy policy guide.
+
+## 13. For developers
 
 | Hook | Type | What it is for |
 |---|---|---|

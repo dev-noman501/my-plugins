@@ -13,6 +13,7 @@ defined( 'ABSPATH' ) || exit;
 class LeadLoop_Tags {
 
 	const MAX_NAME_LENGTH = 100;
+	const MAX_SLUG_LENGTH = 100;
 
 	/**
 	 * Returns the tags table name.
@@ -71,6 +72,26 @@ class LeadLoop_Tags {
 	}
 
 	/**
+	 * Builds the key a tag name is matched by.
+	 *
+	 * Names in non-Latin scripts become long once encoded, so a key that
+	 * would not fit the column is shortened and ends in a hash of the full key.
+	 *
+	 * @param string $name Tag name.
+	 * @return string Key, or an empty string when the name has no usable characters.
+	 */
+	public static function slug( $name ) {
+		$name = mb_substr( sanitize_text_field( (string) $name ), 0, self::MAX_NAME_LENGTH );
+		$slug = sanitize_title( $name );
+
+		if ( strlen( $slug ) > self::MAX_SLUG_LENGTH ) {
+			$slug = substr( $slug, 0, self::MAX_SLUG_LENGTH - 33 ) . '-' . md5( $slug );
+		}
+
+		return $slug;
+	}
+
+	/**
 	 * Returns the ID of an existing tag by name.
 	 *
 	 * Names are matched without regard to case or punctuation.
@@ -81,7 +102,7 @@ class LeadLoop_Tags {
 	public static function find_id( $name ) {
 		global $wpdb;
 
-		$slug = sanitize_title( sanitize_text_field( (string) $name ) );
+		$slug = self::slug( $name );
 
 		if ( '' === $slug ) {
 			return 0;
@@ -105,7 +126,7 @@ class LeadLoop_Tags {
 		global $wpdb;
 
 		$name   = mb_substr( sanitize_text_field( (string) $name ), 0, self::MAX_NAME_LENGTH );
-		$slug   = sanitize_title( $name );
+		$slug   = self::slug( $name );
 		$tag_id = self::find_id( $name );
 
 		if ( $tag_id || '' === $slug ) {
@@ -151,7 +172,7 @@ class LeadLoop_Tags {
 
 		foreach ( explode( ',', (string) $list ) as $name ) {
 			$name = mb_substr( sanitize_text_field( $name ), 0, self::MAX_NAME_LENGTH );
-			$slug = sanitize_title( $name );
+			$slug = self::slug( $name );
 
 			if ( '' !== $slug && ! isset( $names[ $slug ] ) ) {
 				$names[ $slug ] = $name;

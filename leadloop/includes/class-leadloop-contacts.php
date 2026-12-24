@@ -153,7 +153,9 @@ class LeadLoop_Contacts {
 		$contact_id = (int) $contact_id;
 		$details    = self::clean_details( $details );
 
-		if ( ! self::get( $contact_id ) ) {
+		$current = self::get( $contact_id );
+
+		if ( ! $current ) {
 			return new WP_Error( 'leadloop_contact_not_found', __( 'Contact not found.', 'leadloop' ) );
 		}
 
@@ -161,7 +163,13 @@ class LeadLoop_Contacts {
 			return new WP_Error( 'leadloop_contact_empty', __( 'A contact needs an email address or a phone number.', 'leadloop' ) );
 		}
 
-		foreach ( array( self::find_by_email( $details['email'] ), self::find_by_phone( $details['phone'] ) ) as $other_contact ) {
+		// Only a detail that was changed is checked, so a contact that already shares a phone number stays editable.
+		$others = array(
+			$details['email'] !== $current['email'] ? self::find_by_email( $details['email'] ) : null,
+			$details['phone'] !== $current['phone'] ? self::find_by_phone( $details['phone'] ) : null,
+		);
+
+		foreach ( $others as $other_contact ) {
 			if ( $other_contact && $other_contact['id'] !== $contact_id ) {
 				return new WP_Error( 'leadloop_contact_duplicate', __( 'Another contact already uses this email address or phone number.', 'leadloop' ) );
 			}

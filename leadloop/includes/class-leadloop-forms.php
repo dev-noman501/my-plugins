@@ -206,8 +206,8 @@ class LeadLoop_Forms {
 			$field = array(
 				'id'    => $id,
 				'type'  => $type,
-				'label' => sanitize_text_field( $raw['label'] ?? '' ),
-				'help'  => sanitize_text_field( $raw['help'] ?? '' ),
+				'label' => self::plain_text( $raw['label'] ?? '' ),
+				'help'  => self::plain_text( $raw['help'] ?? '' ),
 				'width' => ( isset( $raw['width'] ) && 'half' === $raw['width'] ) ? 'half' : 'full',
 			);
 
@@ -216,7 +216,7 @@ class LeadLoop_Forms {
 			}
 
 			if ( LeadLoop_Field_Types::supports( $type, 'placeholder' ) ) {
-				$field['placeholder'] = sanitize_text_field( $raw['placeholder'] ?? '' );
+				$field['placeholder'] = self::plain_text( $raw['placeholder'] ?? '' );
 			}
 
 			if ( LeadLoop_Field_Types::supports( $type, 'default' ) ) {
@@ -265,7 +265,7 @@ class LeadLoop_Forms {
 
 		$settings = array(
 			'submit_label'    => sanitize_text_field( $raw['submit_label'] ?? $defaults['submit_label'] ),
-			'success_message' => sanitize_textarea_field( $raw['success_message'] ?? $defaults['success_message'] ),
+			'success_message' => '' !== trim( (string) ( $raw['success_message'] ?? '' ) ) ? sanitize_textarea_field( $raw['success_message'] ) : $defaults['success_message'],
 			'notify_enabled'  => ! empty( $raw['notify_enabled'] ),
 			'notify_to'       => self::sanitize_email_list( $raw['notify_to'] ?? '' ),
 			'notify_subject'  => sanitize_text_field( $raw['notify_subject'] ?? $defaults['notify_subject'] ),
@@ -347,10 +347,22 @@ class LeadLoop_Forms {
 	}
 
 	/**
-	 * Sanitizes choice options. Labels are unique; the value is used by calculations.
+	 * Cleans a single line of text shown to visitors.
 	 *
-	 * @param mixed $raw_options Raw option list.
-	 * @return array
+	 * Stored as plain text, so a "<" stays a "<"; every output escapes it.
+	 *
+	 * @param mixed $value Raw text.
+	 * @return string
+	 */
+	private static function plain_text( $value ) {
+		return wp_specialchars_decode( sanitize_text_field( $value ), ENT_QUOTES );
+	}
+
+	/**
+	 * Sanitizes the options of a choice field.
+	 *
+	 * @param mixed $raw_options Raw options.
+	 * @return array Options with "label" and "value".
 	 */
 	private static function sanitize_options( $raw_options ) {
 		$options = array();
@@ -364,7 +376,7 @@ class LeadLoop_Forms {
 				continue;
 			}
 
-			$label = sanitize_text_field( $raw['label'] ?? '' );
+			$label = self::plain_text( $raw['label'] ?? '' );
 
 			if ( '' === $label || isset( $options[ $label ] ) ) {
 				continue;

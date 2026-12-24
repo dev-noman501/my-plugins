@@ -123,13 +123,14 @@ class LeadLoop_Workflow_Runs {
 			self::table_name(),
 			array(
 				'step_index' => (int) $run['step_index'],
+				'next_step'  => $run['next_step'],
 				'status'     => $run['status'],
 				'run_at'     => $run['run_at'],
 				'log'        => wp_json_encode( array_slice( $run['log'], -self::MAX_LOG_LINES ) ),
 				'updated_at' => current_time( 'mysql', true ),
 			),
 			array( 'id' => (int) $run['id'] ),
-			array( '%d', '%s', '%s', '%s', '%s' ),
+			array( '%d', '%s', '%s', '%s', '%s', '%s' ),
 			array( '%d' )
 		);
 	}
@@ -288,6 +289,7 @@ class LeadLoop_Workflow_Runs {
 			'contact_id'    => (int) $row['contact_id'],
 			'submission_id' => (int) $row['submission_id'],
 			'step_index'    => (int) $row['step_index'],
+			'next_step'     => (string) ( $row['next_step'] ?? '' ),
 			'status'        => $row['status'],
 			'run_at'        => $row['run_at'],
 			'log'           => is_array( $log ) ? $log : array(),

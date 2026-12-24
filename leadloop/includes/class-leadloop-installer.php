@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class LeadLoop_Installer {
 
-	const DB_VERSION        = '3';
+	const DB_VERSION        = '4';
 	const DB_VERSION_OPTION = 'leadloop_db_version';
 
 	/**
@@ -102,6 +102,7 @@ class LeadLoop_Installer {
 				contact_id bigint(20) unsigned NOT NULL,
 				submission_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				step_index int(10) unsigned NOT NULL DEFAULT 0,
+				next_step varchar(64) NOT NULL DEFAULT '',
 				status varchar(20) NOT NULL,
 				run_at datetime NOT NULL,
 				log longtext NOT NULL,

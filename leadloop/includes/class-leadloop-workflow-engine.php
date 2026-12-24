@@ -157,7 +157,7 @@ class LeadLoop_Workflow_Engine {
 		foreach ( $workflows as $workflow ) {
 			$wanted = $workflow['trigger']['tag'];
 
-			if ( '' === $wanted || ( $tag && sanitize_title( $wanted ) === $tag['slug'] ) ) {
+			if ( '' === $wanted || ( $tag && LeadLoop_Tags::slug( $wanted ) === $tag['slug'] ) ) {
 				self::start( $workflow, $contact_id, 0 );
 			}
 		}
@@ -192,7 +192,12 @@ class LeadLoop_Workflow_Engine {
 			return;
 		}
 
-		$run      = LeadLoop_Workflow_Runs::get( $run_id );
+		$run = LeadLoop_Workflow_Runs::get( $run_id );
+
+		if ( ! $run ) {
+			return;
+		}
+
 		$workflow = LeadLoop_Workflows::get( $run['workflow_id'] );
 		$contact  = LeadLoop_Contacts::get( $run['contact_id'] );
 
@@ -235,7 +240,7 @@ class LeadLoop_Workflow_Engine {
 		$step_count = count( $steps );
 		$submission = $run['submission_id'] ? LeadLoop_Submissions::get( $run['submission_id'] ) : null;
 
-		for ( $index = $run['step_index']; $index < $step_count; $index++ ) {
+		for ( $index = self::resume_index( $run, $steps ); $index < $step_count; $index++ ) {
 			$result               = self::execute_step( $steps[ $index ], $workflow, $contact, $submission );
 			$run['log'][]         = self::log_line( $result['message'] );
 			$run['step_index']    = $index;
@@ -246,6 +251,7 @@ class LeadLoop_Workflow_Engine {
 
 			if ( 'wait' === $result['outcome'] ) {
 				$run['step_index'] = $index + 1;
+				$run['next_step']  = isset( $steps[ $index + 1 ] ) ? $steps[ $index + 1 ]['id'] : '';
 				$run['status']     = LeadLoop_Workflow_Runs::STATUS_WAITING;
 				$run['run_at']     = gmdate( 'Y-m-d H:i:s', time() + $result['delay'] );
 				return $run;
@@ -257,6 +263,29 @@ class LeadLoop_Workflow_Engine {
 		$run['log'][]      = self::log_line( __( 'Finished.', 'leadloop' ) );
 
 		return $run;
+	}
+
+	/**
+	 * Finds the step a run continues with.
+	 *
+	 * A waiting run remembers the ID of its next step, so adding, deleting or
+	 * moving other steps while it waits does not make it skip or repeat one.
+	 * When that step no longer exists the stored position is used.
+	 *
+	 * @param array $run   Run data.
+	 * @param array $steps Current steps of the workflow.
+	 * @return int Step index.
+	 */
+	private static function resume_index( array $run, array $steps ) {
+		if ( '' !== $run['next_step'] ) {
+			foreach ( $steps as $index => $step ) {
+				if ( $step['id'] === $run['next_step'] ) {
+					return $index;
+				}
+			}
+		}
+
+		return $run['step_index'];
 	}
 
 	/**
@@ -475,7 +504,7 @@ class LeadLoop_Workflow_Engine {
 	private static function condition_met( array $step, array $contact, $submission ) {
 		if ( in_array( $step['rule'], LeadLoop_Workflows::TAG_RULES, true ) ) {
 			$slugs   = wp_list_pluck( LeadLoop_Tags::for_contact( $contact['id'] ), 'slug' );
-			$has_tag = in_array( sanitize_title( $step['tag'] ), $slugs, true );
+			$has_tag = in_array( LeadLoop_Tags::slug( $step['tag'] ), $slugs, true );
 
 			return 'has_tag' === $step['rule'] ? $has_tag : ! $has_tag;
 		}

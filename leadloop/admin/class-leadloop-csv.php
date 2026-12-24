@@ -38,7 +38,8 @@ class LeadLoop_CSV {
 		fwrite( $output, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 
 		foreach ( array_merge( array( $headings ), $rows ) as $row ) {
-			fputcsv( $output, array_map( array( __CLASS__, 'safe_cell' ), $row ), ',', '"', '\\' );
+			// No escape character, so every quote inside a value is doubled as spreadsheets expect.
+			fputcsv( $output, array_map( array( __CLASS__, 'safe_cell' ), $row ), ',', '"', '' );
 		}
 
 		fclose( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose

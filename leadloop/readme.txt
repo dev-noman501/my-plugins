@@ -3,7 +3,7 @@ Tags: form builder, contact form, forms, drag and drop, calculator
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,9 @@ Deleting the plugin from the Plugins screen removes all forms, all saved submiss
 This plugin bundles SortableJS 1.15.6 (https://github.com/SortableJS/Sortable), released under the MIT License. It is used for drag and drop in the form builder and the workflow editor.
 
 == Changelog ==
+
+= 1.0.3 =
+* Form fields and the button keep the colours, height, spacing and corner radius set in the form style when the theme styles them too. Dropdown text is no longer cut off.
 
 = 1.0.2 =
 * Privacy tools: export and erase now also cover the submissions that contain the email address when their contact was deleted.

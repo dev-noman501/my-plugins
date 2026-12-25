@@ -55,9 +55,11 @@
 	color: var(--leadloop-danger);
 }
 
-.leadloop-input {
+/* The wrapper class keeps theme rules such as input[type="text"] from overriding the form style. */
+.leadloop-form-wrap .leadloop-input {
 	display: block;
 	width: 100%;
+	height: auto;
 	margin: 0;
 	padding: 0.65em 0.85em;
 	font: inherit;
@@ -75,16 +77,16 @@
 	opacity: 0.45;
 }
 
-.leadloop-input:hover {
+.leadloop-form-wrap .leadloop-input:hover {
 	border-color: #9ca3af;
 }
 
-textarea.leadloop-input {
+.leadloop-form-wrap textarea.leadloop-input {
 	resize: vertical;
 	min-height: 7em;
 }
 
-select.leadloop-input {
+.leadloop-form-wrap select.leadloop-input {
 	padding-right: 2.6em;
 	appearance: none;
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
@@ -94,7 +96,7 @@ select.leadloop-input {
 	cursor: pointer;
 }
 
-.leadloop-input:focus,
+.leadloop-form-wrap .leadloop-input:focus,
 .leadloop-field.has-error .leadloop-input:focus {
 	border-color: var(--leadloop-accent, #2563eb);
 	outline: 0;
@@ -171,7 +173,7 @@ select.leadloop-input {
 	margin-top: var(--leadloop-gap, 18px);
 }
 
-.leadloop-submit {
+.leadloop-form-wrap .leadloop-submit {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -193,7 +195,14 @@ select.leadloop-input {
 	width: 100%;
 }
 
-.leadloop-submit:hover {
+/* Themes often recolour buttons on hover and focus, so the form colours are repeated here. */
+.leadloop-form-wrap .leadloop-submit:hover,
+.leadloop-form-wrap .leadloop-submit:focus {
+	color: var(--leadloop-button-text, #ffffff);
+	background-color: var(--leadloop-accent, #2563eb);
+}
+
+.leadloop-form-wrap .leadloop-submit:hover {
 	filter: brightness(0.92);
 	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.14), 0 8px 18px rgba(16, 24, 40, 0.16);
 }
@@ -202,7 +211,7 @@ select.leadloop-input {
 	transform: translateY(1px);
 }
 
-.leadloop-submit[disabled] {
+.leadloop-form-wrap .leadloop-submit[disabled] {
 	opacity: 0.75;
 	box-shadow: none;
 	cursor: progress;
@@ -274,8 +283,8 @@ select.leadloop-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.leadloop-input,
-	.leadloop-submit {
+	.leadloop-form-wrap .leadloop-input,
+	.leadloop-form-wrap .leadloop-submit {
 		transition: none;
 	}
 

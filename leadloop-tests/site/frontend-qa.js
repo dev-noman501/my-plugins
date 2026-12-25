@@ -74,6 +74,31 @@ async function openForm( browser, viewport ) {
 	let { context, page, problems } = await openForm( browser, { width: 1280, height: 900 } );
 	const total = page.locator( '[data-field-id="total"] .leadloop-calculation' );
 
+	// Many themes style bare inputs with a fixed height and their own padding and radius.
+	const themeStyle = await page.addStyleTag( { content: 'input[type="text"], input[type="email"], select, textarea { height: 40px; padding: 12px 16px; line-height: 24px; border-radius: 4px; } .theme button { background-color: rgb(1, 2, 3); border-radius: 4px; } .theme button:hover, .theme button:focus { background-color: rgb(4, 5, 6); }' } );
+	const themed = await page.evaluate( () => [ '[name="first_name"]', '[name="service"]' ].map( ( selector ) => {
+		const element = document.querySelector( selector );
+		const style = getComputedStyle( element );
+		const room = element.clientHeight - parseFloat( style.paddingTop ) - parseFloat( style.paddingBottom );
+		return { room, line: parseFloat( style.lineHeight ), radius: style.borderRadius, height: element.offsetHeight };
+	} ) );
+	check( 'theme height does not cut off field text', themed.every( ( item ) => item.room >= item.line - 1 ), JSON.stringify( themed ) );
+	check( 'theme radius does not replace the form radius', themed.every( ( item ) => item.radius !== '4px' ), JSON.stringify( themed ) );
+	check( 'text field and dropdown have the same height', Math.abs( themed[ 0 ].height - themed[ 1 ].height ) <= 1, JSON.stringify( themed ) );
+	const buttonStyle = () => page.evaluate( () => {
+		const style = getComputedStyle( document.querySelector( '.leadloop-submit' ) );
+		return style.backgroundColor + ' ' + style.borderRadius;
+	} );
+	const ownButton = await buttonStyle();
+	await page.evaluate( () => document.body.classList.add( 'theme' ) );
+	const themedButton = await buttonStyle();
+	await page.hover( '.leadloop-submit' );
+	const hoveredButton = await buttonStyle();
+	check( 'theme button style does not replace the form style', ownButton === themedButton && ownButton === hoveredButton, [ ownButton, themedButton, hoveredButton ].join( ' | ' ) );
+	await page.mouse.move( 0, 0 );
+	await page.evaluate( () => document.body.classList.remove( 'theme' ) );
+	await themeStyle.evaluate( ( element ) => element.remove() );
+
 	check( 'renders 10 fields', ( await page.locator( '.leadloop-field' ).count() ) === 10 );
 	check( 'initial total uses default rooms, no service', ( await total.textContent() ) === '$0.00', await total.textContent() );
 
